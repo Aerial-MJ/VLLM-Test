@@ -1,0 +1,62 @@
+# VLLM Qwen推理服务配置文件
+
+# 模型配置
+model:
+  model_path: "Qwen/Qwen-7B-Chat"  # HuggingFace模型ID或本地路径
+  model_type: "qwen"               # 模型类型: qwen, qwen2, qwen-vl, custom
+  trust_remote_code: true          # 信任远程代码
+  revision: null                   # 模型版本 (可选)
+  download_dir: null               # 下载目录 (可选)
+  
+  # VLLM配置
+  max_model_len: 4096              # 最大模型长度
+  tensor_parallel_size: 1          # Tensor并行度
+  gpu_memory_utilization: 0.9      # GPU内存利用率 (0-1)
+  dtype: "auto"                    # 数据类型: auto, float16, bfloat16, float32
+  quantization: null               # 量化: awq, gptq, null
+  enforce_eager: false             # 强制eager模式
+  max_context_len_to_capture: 8192 # 最大上下文长度
+  
+  # 推理配置
+  max_tokens: 512                  # 最大生成token数
+  temperature: 0.7                 # 温度 (0-2)
+  top_p: 0.9                       # Top-p采样 (0-1)
+  top_k: 50                        # Top-k采样
+  frequency_penalty: 0.0           # 频率惩罚 (-2 to 2)
+  presence_penalty: 0.0            # 存在惩罚 (-2 to 2)
+  repetition_penalty: 1.0          # 重复惩罚 (0-2)
+  stop: []                         # 停止词列表
+  logprobs: null                   # 返回logprobs数量
+
+# 服务器配置
+server:
+  host: "0.0.0.0"                  # 监听地址
+  port: 8000                       # 监听端口
+  workers: 1                       # worker数量
+  log_level: "info"                # 日志级别: debug, info, warning, error
+  reload: false                    # 热重载 (开发模式)
+  
+  # API配置
+  api_prefix: "/v1"                # API前缀
+  cors_origins: ["*"]              # CORS允许的源
+  request_timeout: 300             # 请求超时时间 (秒)
+  max_request_size: 10485760       # 最大请求大小 (字节)
+
+# 日志配置
+logging:
+  level: "INFO"                    # 日志级别
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file_path: "logs/vllm_service.log" # 日志文件路径
+  max_size: 10485760               # 最大文件大小 (字节)
+  backup_count: 5                  # 备份文件数量
+
+# 监控配置
+monitoring:
+  enabled: true                    # 是否启用监控
+  prometheus_port: 9090            # Prometheus端口
+  metrics_interval: 30             # 指标收集间隔 (秒)
+  health_check_endpoint: "/health" # 健康检查端点
+  
+  # GPU监控
+  gpu_monitoring: true             # 是否监控GPU
+  memory_threshold: 0.95           # GPU内存阈值

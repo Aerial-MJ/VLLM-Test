@@ -1,0 +1,39 @@
+# Prometheus配置文件
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+# 告警规则文件
+rule_files:
+  # - "alert.rules"
+
+# 抓取配置
+scrape_configs:
+  # Prometheus自身监控
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # VLLM服务监控
+  - job_name: 'vllm-service'
+    static_configs:
+      - targets: ['vllm-qwen:8000']
+    metrics_path: '/metrics'  # 假设VLLM服务提供/metrics端点
+    scrape_interval: 30s
+
+  # 节点监控（如果使用Node Exporter）
+  # - job_name: 'node'
+  #   static_configs:
+  #     - targets: ['node-exporter:9100']
+
+  # GPU监控（如果使用DCGM Exporter）
+  # - job_name: 'gpu'
+  #   static_configs:
+  #     - targets: ['dcgm-exporter:9400']
+
+# 告警管理器配置
+# alerting:
+#   alertmanagers:
+#     - static_configs:
+#         - targets:
+#           - 'alertmanager:9093'
